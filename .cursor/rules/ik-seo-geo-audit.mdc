@@ -1,0 +1,15 @@
+---
+description: Rules and entrypoint for running the read-only SEO + GEO audit pack in Cursor using project-scoped skills.
+globs:
+alwaysApply: false
+---
+
+# ik-seo-geo-audit-pack (Cursor Adapter)
+
+When asked to run an SEO/GEO audit, inspect Search Console/Bing/SiteBehaviour, or measure AI visibility:
+
+1. **Load project-scoped skills first** from `.cursor/skills/ik-seo-geo-audit/SKILL.md` (and sibling skills in `.cursor/skills/`). Do NOT install third-party skills into global user directories.
+2. **Methodology gate:** Read `skills/ik-seo-geo-audit/references/methodology.md` and the project's `owner-decisions.md` before triaging findings or writing `PLAN.md`.
+3. **Browser checks:** Use Cursor's built-in browser or the user's browser extension (`skills/ik-seo-geo-audit/references/browser-adapter.md`). Never report Schema/JSON-LD missing from `curl` alone — inspect live DOM `script[type="application/ld+json"]`.
+4. **Harness-agnostic execution:** Run `python3 <pack>/skills/ik-seo-geo-audit/scripts/run_audit_plan.py` to generate per-auditor prompt packets under `<work>/audits/_prompts/`, then execute each auditor sequentially or via parallel subagents.
+5. **Read-only guarantee:** Never edit live websites, Search Console, Bing, DNS, or servers; never solve CAPTCHAs; never store secrets inside the project.

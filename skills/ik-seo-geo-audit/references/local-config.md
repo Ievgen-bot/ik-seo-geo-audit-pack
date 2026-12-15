@@ -23,7 +23,8 @@ The skill reads the first fenced `json` block of `local.md`:
   "geo_sources": ["/abs/path/my-geo-method/measurement-protocol.md"],
   "measurement_skills": {"baseline": "my-own-baseline-skill", "recheck": "my-own-recheck-skill"},
   "dashboard": "orq",
-  "handoff_outbox": "/abs/path/graphify/outbox"
+  "handoff_outbox": "/abs/path/graphify/outbox",
+  "offer_block": "/abs/path/offer-block.html"
 }
 ```
 
@@ -32,5 +33,6 @@ The skill reads the first fenced `json` block of `local.md`:
 - `measurement_skills` — use your own measurement skills instead of `ik-ai-visibility-baseline/recheck`.
 - `dashboard: "orq"` — mirror progress to a local `orq` dashboard in addition to `status.md`.
 - `handoff_outbox` — also copy `handoff.md` into this folder (e.g. a second-brain inbox).
+- `offer_block` — an HTML fragment (`<section class="offer" id="offer">…</section>`) with your own service offer; it is pasted at the end of every `report.html` (see `report-spec.md`). Keep prices and terms here, never in the pack.
 
 Anything not in the JSON block is ignored by scripts but read by the agent as context.

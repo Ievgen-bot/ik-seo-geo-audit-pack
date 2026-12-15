@@ -1,7 +1,8 @@
 ---
 name: ik-typesafe
-version: 0.1.0
+version: 0.2.0
 description: "Bulk typed judgments with TypeSafe (model Jev, System One) instead of one LLM call per row: classify, score or check dozens to thousands of similar records (audit findings, AI-assistant answers from visibility measurements, search terms, reviews, leads, titles). CLI `jev` (Python stdlib, no SDK), ready question sets in `questions/`, mandatory calibration >= 90% on labelled examples before production. Triggers: /ik-typesafe, 'run it through TypeSafe', 'via jev', 'classify / score N rows', 'triage audit findings', 'score AI answers from the measurement'."
+disable-model-invocation: true
 ---
 
 # `/ik-typesafe` — bulk typed judgments with TypeSafe (Jev)

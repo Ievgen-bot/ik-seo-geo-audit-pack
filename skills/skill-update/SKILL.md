@@ -1,7 +1,8 @@
 ---
 name: skill-update
-version: 0.1.0
+version: 0.2.0
 description: "Update third-party agent skills downloaded from GitHub, with a security review BEFORE anything is installed. Asks the scope (all / named skills / topic / repo), splits skills into shards for sub-agents, checks the new upstream version (full-tree scan, diff, history), applies only reviewed-safe changes with backups, keeps your local edits via 3-way merge, and lists the problematic ones. Triggers: /skill-update, 'update skills', 'check for skill updates', 'update skills from GitHub'."
+disable-model-invocation: true
 ---
 
 # Skill Update

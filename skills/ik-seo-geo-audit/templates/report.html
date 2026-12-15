@@ -1,0 +1,253 @@
+<title>{{Report name: 2-4 words, e.g. "SEO report <business>"}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one readable column (~720px) with wide figures; report reads top to bottom like a service sheet */
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --ink:#16202c; --muted:#5b6675; --line:#dfe3e9;
+  --steel:#1f4e79; --steel-soft:#e6eef7;
+  --ok:#2f7d4f; --ok-soft:#e5f3ea; --warn:#b26a00; --warn-soft:#fbf0dc; --bad:#b3261e; --bad-soft:#fbe5e3;
+  --f-display:"Unbounded", "Golos Text", system-ui, sans-serif;
+  --f-body:"Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e7ecf2; --muted:#9aa6b5; --line:#2a3442;
+  --steel:#7fb2e5; --steel-soft:#1b2a3b;
+  --ok:#6cc58f; --ok-soft:#163223; --warn:#f0b357; --warn-soft:#352812; --bad:#f08a80; --bad-soft:#3a1c1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e7ecf2; --muted:#9aa6b5; --line:#2a3442;
+  --steel:#7fb2e5; --steel-soft:#1b2a3b;
+  --ok:#6cc58f; --ok-soft:#163223; --warn:#f0b357; --warn-soft:#352812; --bad:#f08a80; --bad-soft:#3a1c1a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding-inline:20px;padding-block:32px 64px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.6rem,4.5vw,2.3rem);font-weight:700}
+h2{font-size:1.35rem;font-weight:700;margin-top:56px;padding-top:20px;border-top:2px solid var(--ink)}
+h3{font-size:1.02rem;font-weight:500;margin-top:28px}
+p{margin:12px 0}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:1.12rem;color:var(--ink)}
+.muted{color:var(--muted)}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:24px 0}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.tile b{font-family:var(--f-mono);font-size:1.7rem;font-weight:600;line-height:1.1}
+.tile span{font-size:.9rem;color:var(--muted);line-height:1.35}
+.tile.bad b{color:var(--bad)} .tile.ok b{color:var(--ok)} .tile.warn b{color:var(--warn)} .tile.steel b{color:var(--steel)}
+.verdict{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--steel);border-radius:8px;padding:16px 18px;margin:20px 0}
+.verdict ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+figure{margin:24px 0;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:10px}
+.chart{width:100%;height:auto;display:block}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.bar .lbl{display:flex;justify-content:space-between;gap:12px;font-size:.93rem}
+.bar .track{height:12px;background:var(--steel-soft);border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.04em;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.steel{background:var(--steel-soft);color:var(--steel)}
+.example{background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:14px 16px;margin:16px 0}
+.example .eyebrow{display:block;margin-bottom:6px}
+code,.url{font-family:var(--f-mono);font-size:.86em;word-break:break-all}
+.tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;font-family:var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:400}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.dir{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.dir h3{margin-top:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dir ol{margin:10px 0 0;padding-left:20px;display:grid;gap:10px}
+.dir li small{display:block;color:var(--muted);font-size:.86rem}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.toc a{font-size:.85rem;color:var(--steel);text-decoration:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px}
+.toc a:focus-visible,.toc a:hover{border-color:var(--steel)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+footer{margin-top:56px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:480px){body{font-size:15.5px}.tile b{font-size:1.45rem}}
+.offer{margin-top:56px;background:var(--paper);border:2px solid var(--steel);border-radius:14px;padding:22px 22px 18px}
+.offer h2{margin-top:0;padding-top:0;border-top:0}
+.offer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:14px}
+.offer .cols>div{min-width:0}
+.offer ul{margin:8px 0 0;padding-left:20px;display:grid;gap:8px}
+.offer .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.offer .price b{font-family:var(--f-display);font-size:1.6rem;color:var(--steel)}
+.draft{display:inline-block;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.prompt-box{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--steel);border-radius:10px;overflow:hidden}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--steel-soft)}
+.prompt-head span{font-family:var(--f-mono);font-size:.78rem;color:var(--steel);font-weight:600}
+.copy-btn{font-family:var(--f-body);font-size:.82rem;font-weight:600;padding:5px 12px;border-radius:6px;border:1px solid var(--steel);background:var(--paper);color:var(--steel);cursor:pointer}
+.copy-btn:hover{background:var(--steel);color:#fff}
+.prompt-box pre{margin:0;padding:14px 16px;font-family:var(--f-mono);font-size:.82rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+@media print{.copy-btn{display:none}}
+</style>
+<!--
+  Plain-language SEO/GEO report — skeleton. Spec: references/report-spec.md.
+  Fill every {{…}} and the JSON block at the bottom; delete a section only if the spec allows it.
+  Language: the project's output language. Every number must come from the audit files (00-inventory.md, 03-findings.csv, GSC/Bing data, the AI-visibility measurement).
+-->
+<div class="wrap">
+<header>
+  <div class="eyebrow">{{report_kicker: who it is for · data dates}}</div>
+  <h1 style="margin-top:8px">{{report_h1: how things are with search for <business>}}</h1>
+  <p class="lead">{{one-sentence promise of the page in plain words}}</p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#summary">{{Summary}}</a><a href="#indexing">{{Why pages are missing}}</a><a href="#traffic">{{Visitors from Google}}</a><a href="#hosts">{{Sites / directions}}</a><a href="#speed">{{Page speed}}</a><a href="#ai">{{AI assistants}}</a><a href="#behavior">{{Analytics &amp; privacy}}</a><a href="#first">{{Do first}}</a><a href="#next">{{Next}}</a><a href="#regular">{{Regularly}}</a><a href="#fix-prompt">{{Fix prompt}}</a><a href="#offer">{{Who will do it}}</a>
+  </nav>
+</header>
+
+<h2 id="summary">{{Summary in one minute}}</h2>
+<div class="tiles">
+  <div class="tile ok"><b>{{indexed}}</b><span>{{pages Google shows in search}}</span></div>
+  <div class="tile bad"><b>{{not_indexed}}</b><span>{{addresses Google knows but does not show}}</span></div>
+  <div class="tile bad"><b>{{target_not_indexed}}</b><span>{{of them the business needs (money pages)}}</span></div>
+  <div class="tile steel"><b>{{clicks_per_day}}</b><span>{{visitors per day from Google}}</span></div>
+</div>
+<div class="verdict"><strong>{{In short:}}</strong><ol><li>{{finding 1, plain words}}</li><li>{{finding 2}}</li><li>{{finding 3}}</li></ol></div>
+<p>{{N auditors, N raw remarks → N problems; N critical — what "critical" means in plain words}}</p>
+<figure><div class="bars" id="sevbars"></div><figcaption>{{what the levels mean}}</figcaption></figure>
+
+<h2 id="indexing">{{Why the important pages are not in Google}}</h2>
+<p>{{one everyday analogy (e.g. a librarian: learns about a page, reads it, puts it on the shelf)}}</p>
+<figure><svg class="chart" id="split" viewBox="0 0 640 230" role="img" aria-label="{{index split}}"></svg><figcaption>{{host · total addresses · GSC report date}}</figcaption></figure>
+<div class="tablewrap"><table>
+  <thead><tr><th>{{What these addresses are}}</th><th style="text-align:right">{{How many}}</th><th>{{Is it a problem}}</th></tr></thead>
+  <tbody><!-- one row per class from 00-inventory.md §3; pill classes: bad / warn / ok --></tbody>
+</table></div>
+<h3>{{Why: the real causes}}</h3>
+<!-- each cause: one paragraph + one .example box with a REAL URL and a real number from the audit -->
+
+<h2 id="traffic">{{How many people come from Google}}</h2>
+<figure><svg class="chart" id="traffic" viewBox="0 0 640 260" role="img" aria-label="{{weekly impressions and clicks}}"></svg>
+  <div class="legend"><span><i style="background:var(--steel)"></i>{{Impressions per week (left scale)}}</span><span><i style="background:var(--warn)"></i>{{Clicks per week (right scale)}}</span></div>
+  <figcaption>{{source, host, date range; the trend in one sentence with the real numbers}}</figcaption></figure>
+<div class="tiles" id="traffictiles"></div>
+<p>{{what the trend means in plain words}}</p>
+
+<h2 id="hosts">{{Each site / direction}}</h2>
+<!-- table: direction · site · indexed in Google · in Bing · main remark; then .example boxes for cross-host problems -->
+
+<h2 id="speed">{{How fast the site loads (Core Web Vitals)}}</h2>
+<!-- Mobile vs Desktop scores from check_pagespeed.py; explicitly label CrUX field vs Lighthouse lab data (T4) + top concrete bottlenecks -->
+<div class="tiles" id="speedtiles"></div>
+<div class="tablewrap"><table>
+  <thead><tr><th>{{Page &amp; device}}</th><th style="text-align:right">{{Score}}</th><th style="text-align:right">{{LCP}}</th><th style="text-align:right">{{TBT / INP}}</th><th style="text-align:right">{{CLS}}</th><th>{{Main bottleneck}}</th></tr></thead>
+  <tbody><!-- rows from _data/pagespeed.json --></tbody>
+</table></div>
+
+<h2 id="ai">{{How AI assistants see the business}}</h2>
+<!-- only if a measurement exists; otherwise one sentence: "not measured yet" (never invent a score) -->
+<figure><svg class="chart" id="aigauge" viewBox="0 0 640 120" role="img" aria-label="{{share of AI answers that mention the business}}"></svg><figcaption>{{measurement name, dates, N of M answers, same questions next time}}</figcaption></figure>
+
+<h2 id="behavior">{{Analytics, reading behavior &amp; privacy}}</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>{{Signal}}</th><th>{{Status}}</th><th>{{What to set up or verify}}</th></tr></thead>
+  <tbody><!-- rows: GA4 (scroll 25/50/75/90% + active reading + share/copy-link + AI referrals) · SiteBehaviour (https://web.sitebehaviour.com/a/dashboard, browser-only — or "not connected / not logged in") · Microsoft Clarity · Privacy Policy & Cookie Consent --></tbody>
+</table></div>
+
+<h2 id="first">{{What to do first (1–4 weeks)}}</h2>
+<!-- one .dir block per direction/host, 5 items each (D4), ordered by impact; each item: what + small(what it gives · who · effort). Mark owner-approval items. -->
+
+<h2 id="next">{{What next (1–3 months)}}</h2>
+<!-- table: when · what (this week / 30 / 60 / 90 days) -->
+
+<h2 id="regular">{{What to do regularly}}</h2>
+<!-- table: what · how often · why (GSC/Bing monthly, recheck 2 weeks after changes, AI measurement monthly, full audit quarterly, change log) -->
+<h3>{{What we do not do}}</h3>
+<!-- no promises of rankings/timelines, no invented facts, no keyword stuffing, nothing changed without the owner's yes -->
+
+<section id="fix-prompt">
+<h2>{{Ready-to-use prompt to fix critical &amp; high issues}}</h2>
+<p>{{Copy this prompt and paste it into a new chat in the project folder. If the site source code is in this folder, the agent will prepare the fixes after your confirmation; if the site runs on an external CMS, it will generate step-by-step developer/CMS instructions from the audit files.}}</p>
+<div class="prompt-box">
+  <div class="prompt-head"><span>{{Fix Master Prompt · copy &amp; run in project folder}}</span><button type="button" class="copy-btn" data-copy="fix-prompt-text">{{Copy prompt}}</button></div>
+  <pre id="fix-prompt-text">Work inside project folder: {{project_dir}}
+Audit files: {{work_dir}}/PLAN.md and {{work_dir}}/03-findings.csv (do NOT invent findings or URLs outside these files).
+
+GOAL
+Fix ONLY the Critical and High issues from this audit (in priority order):
+{{critical_and_high_list}}
+
+HOW TO WORK
+1. Inspect {{project_dir}} first:
+   - If the site source code exists locally, map each issue above to the exact files/routes/components and prepare minimal, safe patches (show me the diff/plan and wait for my explicit "yes" before editing files or running deploys).
+   - If {{project_dir}} does NOT contain the site code (external CMS / Tilda / WordPress / Shopify), generate exact copy-paste instructions ("page / setting -> current -> replace with -> how to verify") for the developer or CMS admin.
+2. Hard safety rules:
+   - NEVER modify URLs, titles, or H1s on TOP-10 / traffic-bearing pages (Queue 3) without backup + explicit approval.
+   - NEVER disable DDoS protection to open AI bots — use WAF Allow/Skip rules for verified bots only.
+   - Do NOT touch Search Console, Bing, DNS, or production servers without my separate "yes".
+3. Verify every fix on the live URL / rendered browser DOM (check JSON-LD, Cookie Consent banner before pixels fire, and re-run check_pagespeed.py for speed fixes).</pre>
+</div>
+</section>
+
+<!-- OFFER: paste the HTML from local.md "offer_block" here (section.offer). If no offer_block is configured, delete this comment and the TOC link "#offer". -->
+
+<footer><p>{{sources with dates; where the full technical plan lives}}</p><p>{{"No changes were made to the sites yet. This report is the diagnosis and the plan."}}</p></footer>
+</div>
+
+<script type="application/json" id="report-data">
+{
+  "severity": [["Critical",0,"--bad"],["High",0,"--warn"],["Medium",0,"--steel"],["Low",0,"--muted"],["Not a problem",0,"--line"]],
+  "split": {"unit": "addresses", "parts": [["In search",0,"--ok"],["Money pages not in search",0,"--bad"],["Service / drafts",0,"--muted"],["Old addresses and duplicates",0,"--steel"],["Do not exist (404)",0,"--warn"]]},
+  "traffic": {"start": "YYYY-MM-DD", "clicks": [], "impressions": [], "tiles": ["Clicks/week at the start","Clicks/week at the end","Impressions/week at the start","Impressions/week at the end"]},
+  "ai": {"mentioned": null, "total": null, "label": "answers mention the business"}
+}
+</script>
+<script>
+(function(){
+  var D=JSON.parse(document.getElementById('report-data').textContent);
+  var css=getComputedStyle(document.documentElement);
+  function v(n){return css.getPropertyValue(n).trim();}
+  var NS="http://www.w3.org/2000/svg", lang=document.documentElement.lang||undefined;
+  function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+  function fmt(n){return Number(n).toLocaleString(lang);}
+  var mono='JetBrains Mono, monospace', body='Golos Text, sans-serif';
+  var sb=document.getElementById('sevbars');
+  if(sb){var mx=Math.max.apply(null,D.severity.map(function(s){return s[1];}))||1;
+    D.severity.forEach(function(s){var d=document.createElement('div');d.className='bar';
+      d.innerHTML='<div class="lbl"><span>'+s[0]+'</span><span class="num">'+s[1]+'</span></div><div class="track"><div class="fill" style="width:'+(s[1]/mx*100)+'%;background:var('+s[2]+')"></div></div>';sb.appendChild(d);});}
+  var sp=document.getElementById('split');
+  if(sp){var parts=D.split.parts,total=parts.reduce(function(a,p){return a+p[1];},0)||1,x=20,W=600;
+    parts.forEach(function(p,i){var w=p[1]/total*W;sp.appendChild(el('rect',{x:x,y:30,width:Math.max(w-2,1),height:56,rx:4,fill:v(p[2])}));
+      var ly=120+i*20;sp.appendChild(el('rect',{x:20,y:ly-10,width:12,height:12,rx:3,fill:v(p[2])}));
+      sp.appendChild(el('text',{x:40,y:ly,fill:v('--ink'),'font-size':13,'font-family':body},p[0]));
+      sp.appendChild(el('text',{x:620,y:ly,fill:v('--ink'),'font-size':13,'text-anchor':'end','font-family':mono},fmt(p[1])));x+=w;});
+    sp.appendChild(el('text',{x:620,y:20,fill:v('--muted'),'font-size':12,'text-anchor':'end','font-family':mono},fmt(total)+' '+D.split.unit));}
+  var t=document.getElementById('traffic'),T=D.traffic;
+  if(t&&T.clicks.length>=14){var st=new Date(T.start+'T00:00:00'),weeks=[];
+    for(var i=0;i+7<=T.clicks.length;i+=7){var c=0,m=0;for(var j=i;j<i+7;j++){c+=T.clicks[j];m+=T.impressions[j];}weeks.push({c:c,m:m,d:new Date(st.getTime()+i*864e5)});}
+    function nice(n){var p=Math.pow(10,Math.floor(Math.log10(n)));return Math.ceil(n/p)*p;}
+    var L=60,R=580,Tp=20,B=220,maxM=nice(Math.max.apply(null,weeks.map(function(w){return w.m;}))*1.1),maxC=nice(Math.max.apply(null,weeks.map(function(w){return w.c;}))*1.2);
+    for(var g=0;g<=4;g++){var y=B-g/4*(B-Tp);t.appendChild(el('line',{x1:L,x2:R,y1:y,y2:y,stroke:v('--line'),'stroke-width':1}));
+      t.appendChild(el('text',{x:L-8,y:y+4,fill:v('--muted'),'font-size':11,'text-anchor':'end','font-family':mono},fmt(Math.round(maxM*g/4))));
+      t.appendChild(el('text',{x:R+8,y:y+4,fill:v('--muted'),'font-size':11,'font-family':mono},fmt(Math.round(maxC*g/4))));}
+    var n=weeks.length,step=(R-L)/(n-1);
+    function path(k,mx){return weeks.map(function(w,i){return (i?'L':'M')+(L+i*step).toFixed(1)+' '+(B-(w[k]/mx)*(B-Tp)).toFixed(1);}).join(' ');}
+    t.appendChild(el('path',{d:path('m',maxM)+' L'+R+' '+B+' L'+L+' '+B+' Z',fill:v('--steel-soft')}));
+    t.appendChild(el('path',{d:path('m',maxM),fill:'none',stroke:v('--steel'),'stroke-width':2.5}));
+    t.appendChild(el('path',{d:path('c',maxC),fill:'none',stroke:v('--warn'),'stroke-width':2.5}));
+    weeks.forEach(function(w,i){t.appendChild(el('circle',{cx:L+i*step,cy:B-(w.c/maxC)*(B-Tp),r:3,fill:v('--warn')}));
+      if(i%2===0)t.appendChild(el('text',{x:L+i*step,y:B+18,fill:v('--muted'),'font-size':11,'text-anchor':'middle','font-family':mono},w.d.getDate()+'.'+String(w.d.getMonth()+1).padStart(2,'0')));});
+    var f=weeks.slice(0,4),l=weeks.slice(-4);function avg(a,k){return Math.round(a.reduce(function(s,w){return s+w[k];},0)/a.length);}
+    var tt=document.getElementById('traffictiles');
+    [[T.tiles[0],avg(f,'c')],[T.tiles[1],avg(l,'c')],[T.tiles[2],avg(f,'m')],[T.tiles[3],avg(l,'m')]].forEach(function(k){var dv=document.createElement('div');dv.className='tile';dv.innerHTML='<b>'+fmt(k[1])+'</b><span>'+k[0]+'</span>';tt.appendChild(dv);});}
+  var a=document.getElementById('aigauge'),A=D.ai;
+  if(a&&A.total){var pct=A.mentioned/A.total;
+    a.appendChild(el('rect',{x:20,y:40,width:600,height:28,rx:14,fill:v('--steel-soft')}));
+    a.appendChild(el('rect',{x:20,y:40,width:600*pct,height:28,rx:14,fill:v('--steel')}));
+    a.appendChild(el('text',{x:20,y:28,fill:v('--ink'),'font-size':15,'font-family':'Unbounded, sans-serif','font-weight':700},(pct*100).toFixed(1).replace('.',',')+' %'));
+    a.appendChild(el('text',{x:110,y:28,fill:v('--muted'),'font-size':13,'font-family':body},A.label+' ('+A.mentioned+' / '+A.total+')'));}
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var target=document.getElementById(btn.getAttribute('data-copy'));
+      if(!target)return;
+      var txt=target.textContent, orig=btn.textContent;
+      function done(){btn.textContent='Copied!';setTimeout(function(){btn.textContent=orig;},1800);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(function(){fallback();});}else{fallback();}
+      function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}finally{document.body.removeChild(ta);}}
+    });
+  });
+})();
+</script>

@@ -1,18 +1,11 @@
 #!/usr/bin/env python3
-"""diagnose.py — stage A of ik-seo-geo-audit: which skills are installed, are they up to date on GitHub,
-which local tools exist. Read-only; stdlib only. Writes the result to
-~/.config/ik-seo-geo-audit/state/last-diagnose.json and prints a Markdown report.
+"""diagnose.py — stage A of ik-seo-geo-audit: which skills are installed (project-local first, then global),
+are they up to date on GitHub, which local tools exist, and are any blocklisted vendor repos present.
+Read-only; stdlib only. Writes ~/.config/ik-seo-geo-audit/state/last-diagnose.json and prints a Markdown report.
 
-usage: diagnose.py [--size full|light] [--offline] [--pretend-missing a,b] [--json]
-
-Version logic per installed third-party skill:
-  * installed as a Claude Code plugin (installed_plugins.json has gitCommitSha): outdated when the
-    latest upstream commit touching the skill path is NOT contained in the installed commit;
-  * synced by the Claude app (~/.claude/plugins/synced): auto-updated by the app -> "managed";
-  * a plain folder (~/.claude/skills, ~/.agents/skills): git-blob SHA of the local file vs the upstream
-    file at HEAD; equal -> up to date, different -> "differs" (outdated or locally edited).
+usage: diagnose.py [--project DIR] [--size full|light] [--offline] [--pretend-missing a,b] [--json]
 """
-import argparse, hashlib, json, os, shutil, subprocess, sys, urllib.request, urllib.error
+import argparse, fnmatch, hashlib, json, os, shutil, subprocess, sys, urllib.request, urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -78,13 +71,34 @@ def installed_plugins():
     except Exception:
         return {}
 
-def find_installs(entry):
-    """Return a list of {path, how, plugin_sha?, plugin_version?}."""
+def find_installs(entry, project_dir=None):
+    """Return a list of {path, how, scope, plugin_sha?, plugin_version?}."""
     name, kind = entry["name"], entry["kind"]
     fname = "AGENT.md" if kind == "agent" else "SKILL.md"
-    rel_tail = entry["path"]  # e.g. marketing/skills/seo-audit/SKILL.md
+    if kind == "cli":
+        fname = "README.md"
+    rel_tail = entry["path"]
+    skill_key = entry.get("id", name).replace(":", "-")
     hits = []
-    # 1. Claude Code marketplace plugins
+    # 0. Project-local directories FIRST (Claude, Codex, Cursor, Antigravity, vendor-skills)
+    if project_dir:
+        pdir = Path(project_dir).resolve()
+        local_roots = [
+            ("project .claude", pdir / ".claude" / "skills"),
+            ("project .codex", pdir / ".codex" / "skills"),
+            ("project .cursor", pdir / ".cursor" / "skills"),
+            ("project .agents", pdir / ".agents" / "skills"),
+        ]
+        for label, root in local_roots:
+            for key in (skill_key, name):
+                cand = root / key / fname
+                if cand.exists():
+                    hits.append({"path": str(cand.resolve()), "how": f"{label}/{key}", "scope": "project"})
+                    break
+        vendor_cand = pdir / ".ik-seo-geo-audit" / "vendor-skills" / entry["repo"].replace("/", "__") / rel_tail
+        if vendor_cand.exists():
+            hits.append({"path": str(vendor_cand.resolve()), "how": "project vendor-skills", "scope": "project"})
+    # 1. Claude Code marketplace plugins (global fallback)
     for pid, recs in installed_plugins().items():
         plugin, _, market = pid.partition("@")
         if plugin != entry["plugin"]:
@@ -93,7 +107,7 @@ def find_installs(entry):
             root = Path(rec.get("installPath", ""))
             for cand in [root / rel_tail, *root.glob(f"**/{name}/{fname}")]:
                 if cand.exists():
-                    hits.append({"path": str(cand), "how": f"plugin {pid}", "plugin_sha": rec.get("gitCommitSha"), "plugin_version": rec.get("version")})
+                    hits.append({"path": str(cand), "how": f"plugin {pid}", "scope": "global", "plugin_sha": rec.get("gitCommitSha"), "plugin_version": rec.get("version")})
                     break
     # 2. plugins synced by the Claude app (claude.ai catalog)
     synced = HOME / ".claude" / "plugins" / "synced"
@@ -101,20 +115,19 @@ def find_installs(entry):
         for cand in synced.glob(f"*/{entry['plugin']}*/**/{name}/{fname}"):
             if "~g" in cand.as_posix() and not cand.as_posix().split(entry["plugin"])[1].startswith("~g"):
                 continue
-            hits.append({"path": str(cand), "how": "synced by Claude app"})
+            hits.append({"path": str(cand), "how": "synced by Claude app", "scope": "global"})
             break
         if kind == "agent":
             for cand in synced.glob(f"*/{entry['plugin']}*/agents/{name}/AGENT.md"):
-                hits.append({"path": str(cand), "how": "synced by Claude app"}); break
-    # 3. plain skill folders (only for names that are unique in the manifest)
+                hits.append({"path": str(cand), "how": "synced by Claude app", "scope": "global"}); break
+    # 3. plain global skill folders (fallback only)
     dup = sum(1 for e in MANIFEST["third_party"] if e["name"] == name) > 1
     if kind == "skill" and not dup:
         for root in [HOME / ".claude" / "skills", HOME / ".agents" / "skills"]:
             cand = root / name / "SKILL.md"
             if cand.exists():
-                hits.append({"path": str(cand.resolve()), "how": f"folder {root}/{name}"})
+                hits.append({"path": str(cand.resolve()), "how": f"folder {root}/{name}", "scope": "global"})
                 break
-    # de-duplicate by resolved path
     seen, out = set(), []
     for h in hits:
         rp = os.path.realpath(h["path"])
@@ -122,8 +135,22 @@ def find_installs(entry):
             seen.add(rp); out.append(h)
     return out
 
-def check_entry(entry, offline):
-    installs = find_installs(entry)
+def detect_blocked_vendors(project_dir):
+    blocked = []
+    if not project_dir:
+        return blocked
+    pdir = Path(project_dir).resolve()
+    vendor_root = pdir / ".ik-seo-geo-audit" / "vendor-skills"
+    if vendor_root.exists():
+        for sub in vendor_root.iterdir():
+            repo_guess = sub.name.replace("__", "/")
+            for b in MANIFEST.get("blocklist", []):
+                if fnmatch.fnmatchcase(repo_guess.lower(), b["pattern"].lower()):
+                    blocked.append({"repo": repo_guess, "path": str(sub), "reason": b["reason"]})
+    return blocked
+
+def check_entry(entry, offline, project_dir=None):
+    installs = find_installs(entry, project_dir)
     res = {"name": entry.get("id", entry["name"]), "kind": entry["kind"], "repo": entry["repo"], "plugin": entry["plugin"],
            "marketplace": entry["marketplace"], "size": entry["size"], "installs": installs}
     if not installs:
@@ -183,26 +210,31 @@ def tools():
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--project", default=str(Path.cwd()), help="Target website project directory (checked first)")
     ap.add_argument("--size", default="full", choices=["full", "light"])
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--pretend-missing", default="")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
+    project_dir = str(Path(a.project).expanduser().resolve())
     pretend = {x.strip() for x in a.pretend_missing.split(",") if x.strip()}
     results = []
     for e in MANIFEST["third_party"]:
-        r = check_entry(e, a.offline)
+        r = check_entry(e, a.offline, project_dir)
         if r["name"] in pretend or e["name"] in pretend:
             r["installs"] = []; r["status"] = "missing"; r["pretended"] = True
         results.append(r)
+    blocked_vendors = detect_blocked_vendors(project_dir)
     need = {"full": ("full", "light", "interview"), "light": ("light", "interview")}[a.size]
     required = [r for r in results if any(s in need for s in r["size"])]
     out = {
         "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "project": project_dir,
         "size": a.size,
         "pack": pack_version() if not a.offline else {"status": "not checked (offline)"},
         "tools": tools(),
         "skills": results,
+        "blocked_vendors": blocked_vendors,
         "to_install": sorted({(r["plugin"], r["marketplace"], r["repo"]) for r in required if r["status"] == "missing"}),
         "to_update": sorted({(r["plugin"], r["marketplace"], r["repo"]) for r in required
                              if r["status"] in ("outdated", "differs from upstream")}),
@@ -212,8 +244,13 @@ def main():
     json.dump(out, open(CFG / "state" / "last-diagnose.json", "w"), indent=1, ensure_ascii=False)
     if a.json:
         print(json.dumps(out, indent=1, ensure_ascii=False)); return
-    print(f"# Diagnostics ({out['checked_at']}, audit size: {a.size})\n")
+    print(f"# Diagnostics ({out['checked_at']}, project: {project_dir}, audit size: {a.size})\n")
     print(f"Pack: local {out['pack'].get('local')} · GitHub {out['pack'].get('remote')} · {out['pack']['status']}\n")
+    if blocked_vendors:
+        print("WARNING — BLOCKED_VENDOR detected in project:")
+        for b in blocked_vendors:
+            print(f"  - {b['repo']} ({b['reason']}) at {b['path']}")
+        print()
     print("| Skill | Plugin@marketplace | Status | Where |\n|---|---|---|---|")
     for r in results:
         where = r["installs"][0]["how"] if r["installs"] else "—"
@@ -221,7 +258,7 @@ def main():
     print("\n| Tool | State |\n|---|---|")
     for k, v in out["tools"].items():
         print(f"| {k} | {v} |")
-    print(f"\nTo install (required for {a.size}): {[f'{p}@{m}' for p,m,_ in out['to_install']] or 'nothing'}")
+    print(f"\nTo install (project-scoped, required for {a.size}): {[f'{p}@{m}' for p,m,_ in out['to_install']] or 'nothing'}")
     print(f"To update: {[f'{p}@{m}' for p,m,_ in out['to_update']] or 'nothing'}")
     print(f"Optional, not installed: {out['optional_missing'] or 'nothing'}")
     print(f"\nSaved: {CFG / 'state' / 'last-diagnose.json'}")

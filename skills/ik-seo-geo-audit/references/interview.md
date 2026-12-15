@@ -10,11 +10,12 @@ Run it with the skill `grilling`: rounds, one numbered question per open decisio
 3. **Markets and languages.** Countries/regions, the languages of paying customers, which language versions exist; the language of the deliverables.
 4. **What is deliberately closed.** Pages hidden on purpose and how (noindex, absent from sitemap, robots, login). These are owner decisions, never findings.
 5. **Owner decisions and red lines.** Things the audit must not recommend (e.g. "the tag manager always loads", "no localized homepages", "no prices on the site"). Each becomes a line in `owner-decisions.md`.
-6. **Data access** (verify each answer live — do not trust "yes, I have it"):
-   - Search Console: MCP tools present? else the browser — ask the user to log in to the Google account that owns the property, then open the property list yourself; else none.
+6. **Data access & environment** (verify each answer live — do not trust "yes, I have it"):
+   - Target AI environment (`claude` / `codex` / `cursor` / `antigravity` / `manus`) and browser channel (`built-in agent browser` vs `user browser via extension`).
+   - Search Console: MCP tools present? else live browser — ask the user to log in to the Google account that owns the property, then open the property list yourself; else none.
    - Bing Webmaster: same order. Note whether apex and `www` are separate properties.
-   - Browser: built-in browser pane or the Claude in Chrome extension; if neither works → give the extension install steps (skill `ik-seo-webmaster`, Path B) and wait.
-   - TypeSafe key for calibrated triage (optional); Semdash or other paid SEO data (optional, with a budget: ask the credit ceiling).
+   - Behavioral analytics: GA4 access (and whether scroll 25/50/75/90% + share events exist), SiteBehaviour (`https://web.sitebehaviour.com/a/dashboard` — browser-only login check, never an API), and Microsoft Clarity. If missing or not logged in, record honestly and plan setup instructions.
+   - TypeSafe key for calibrated triage (optional); Semdash (browser or MCP) / Google Ads API (`~/.config/google-ads/google-ads.env`, optional, with explicit budget ceiling if paid).
 7. **Audit size.** Full (17-18 auditors, default) or light (6: technical, on-page, schema, internal links, Search Console/Bing, GEO). Crawl URL limit (default 300 for the whole project; sampled above it).
 8. **History.** A previous audit to mark regressions against (path)? An existing AI-visibility baseline (path)? Then the plan schedules a recheck instead of a baseline.
 9. **Methodology defaults.** Show the defaults D1-D12 from `references/methodology.md` in one compact table; ask only which ones to change for this project.
@@ -36,7 +37,10 @@ Stop when the frontier is empty and the user confirms the summary.
   "owner_decisions": ["Pages hidden by noindex + absent from the sitemap are deliberately closed", "..."],
   "never_recommend": ["deferring the tag manager"],
   "gsc": "mcp | browser | none", "bing": "browser UI, www property only",
-  "browser": "built-in browser pane",
+  "harness": "claude | codex | cursor | antigravity | manus",
+  "browser_mode": "built-in | extension",
+  "browser": "built-in agent browser / user browser extension",
+  "analytics": {"ga4": true, "sitebehaviour": "logged_in | not_connected", "clarity": false},
   "typesafe": true, "semdash": false, "semdash_budget": "",
   "size": "full", "url_limit": 300, "main_list": 5,
   "previous_audit": null, "measurement_baseline": null,

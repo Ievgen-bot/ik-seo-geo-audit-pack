@@ -37,9 +37,18 @@ gsc = q.get("gsc", "none")  # mcp | browser | none
 typesafe = q.get("typesafe", diag.get("tools", {}).get("typesafe_key") == "present")
 prev = q.get("previous_audit")
 decisions_path = f"{work}/brief/owner-decisions.md"
+gsc_flag = "mcp" if gsc == "mcp" else ("files" if gsc == "browser" else "none")
 wf_args = {"work": work, "hosts": q["hosts"], "project": q["business"][:300], "size": size,
-           "gsc": "mcp" if gsc == "mcp" else ("files" if gsc == "browser" else "none"),
+           "gsc": gsc_flag,
            "semdash": semdash, "decisions": decisions_path, "geo_sources": loc.get("geo_sources", [])}
+analytics = q.get("analytics", {})
+analytics_str = (
+    f"GA4={analytics.get('ga4', 'check live')}, "
+    f"SiteBehaviour={analytics.get('sitebehaviour', 'browser-only check')}, "
+    f"Clarity={analytics.get('clarity', 'check live')}"
+) if isinstance(analytics, dict) else str(analytics)
+hosts_cli = " ".join(f'--hosts "{h}"' for h in q["hosts"])
+project_short = q["business"].replace('"', "'").replace("\n", " ")[:180]
 V = {
     "output_language": q.get("output_language", "English"),
     "project_name": q["project_name"],
@@ -55,7 +64,13 @@ V = {
     "diagnosed_at": diag.get("checked_at", "not run"),
     "gsc": {"mcp": "MCP tools available", "browser": "browser UI (logged in)", "none": "NOT available"}[gsc],
     "bing": q.get("bing", "browser UI" if gsc != "none" else "NOT available"),
-    "browser": q.get("browser", "built-in browser pane / Claude in Chrome"),
+    "harness": q.get("harness", "cross-platform (Claude / Codex / Cursor / Antigravity / Manus)"),
+    "browser": q.get("browser", "built-in agent browser / user browser extension"),
+    "analytics": analytics_str,
+    "gsc_flag": gsc_flag,
+    "hosts_cli": hosts_cli,
+    "project_short": project_short,
+    "semdash_flag": "--semdash" if semdash else "",
     "typesafe": "available (calibrate before use)" if typesafe else "not available -> sub-agent triage labelled 'uncalibrated'",
     "semdash": f"allowed, budget: {q.get('semdash_budget', 'show the estimate first')}" if semdash else "not used",
     "url_limit": str(q.get("url_limit", 300)),

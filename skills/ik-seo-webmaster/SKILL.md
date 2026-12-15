@@ -1,7 +1,8 @@
 ---
 name: ik-seo-webmaster
-version: 0.1.0
-description: "Live Google Search Console and Bing Webmaster Tools data for a site: indexing (excluded pages by reason, URL inspection), sitemaps, top queries and pages, clicks/impressions/CTR/position, Bing crawl and index stats. Works through any connected MCP server that exposes GSC/Bing tools, otherwise through the browser (built-in browser pane or the Claude in Chrome extension) on the user's logged-in accounts. Read-only by default; submissions only after explicit approval. Triggers: /ik-seo-webmaster, 'Search Console', 'GSC', 'Bing Webmaster', 'which pages are not indexed', 'excluded pages', 'top queries', 'indexing status', 'URL inspection'."
+version: 0.2.0
+description: "Live Google Search Console, Bing Webmaster Tools, and browser-only SiteBehaviour data for a site: indexing (excluded pages by reason, URL inspection), sitemaps, top queries and pages, clicks/impressions/CTR/position, Bing crawl/index stats, and behavioral reading metrics. Works through any connected MCP server for GSC/Bing, otherwise through the Dual-Mode Browser Adapter (built-in agent browser OR user browser via Claude in Chrome / Codex extension / IK Browser Bridge). SiteBehaviour is strictly browser-only. Read-only by default; submissions only after explicit approval. Triggers: /ik-seo-webmaster, 'Search Console', 'GSC', 'Bing Webmaster', 'SiteBehaviour', 'which pages are not indexed', 'excluded pages', 'top queries', 'indexing status', 'URL inspection'."
+disable-model-invocation: true
 ---
 
 # `/ik-seo-webmaster` — Search Console + Bing for one site
@@ -20,11 +21,9 @@ Look for tools whose names contain `list_sites`, `gsc_` or `bing_` (load deferre
 4. Data caveats: GSC data lags 2-3 days; row sums by query are lower than totals (anonymized queries); Bing does not expose AI/Copilot performance through its API — say so, never invent numbers.
 5. Any write (sitemap submission, URL submission, indexing request) only as: prepare → show the exact list → explicit "yes" for that list → confirm.
 
-## Path B — the browser (no MCP)
+## Path B — Dual-Mode Browser Adapter (no MCP, or for UI-only tools)
 
-Use the built-in browser pane (Claude desktop app) or the Claude in Chrome extension. The user must be logged in to the Google account that owns the GSC property and to Bing Webmaster Tools. If not logged in, ask them to log in in that browser, then check again. Never type passwords yourself.
-
-Install the extension if neither browser is available: Chrome Web Store → "Claude" by Anthropic (Claude in Chrome) → sign in → allow it for Claude Code. Then retry.
+Use **Mode A** (built-in agent browser pane/subagent) or **Mode B** (user's own browser via Claude in Chrome, Codex extension, or IK Browser Bridge — see `ik-seo-geo-audit/references/browser-adapter.md`). The user must be logged in to the Google account that owns the GSC property, Bing Webmaster Tools, and SiteBehaviour. If not logged in, ask them to log in manually in that browser, then check again. Never type passwords or solve CAPTCHAs yourself.
 
 ### GSC — Page indexing report (full list of not-indexed URLs by reason)
 The API does not return this list; read it from the UI.
@@ -48,6 +47,12 @@ The API does not return this list; read it from the UI.
 
 ### Bing Webmaster Tools
 Open `https://www.bing.com/webmasters`, choose the site (note whether apex and `www` are separate properties), read Search Performance, Site Explorer / URL Inspection, Sitemaps and crawl information. Same write rule as GSC.
+
+### SiteBehaviour (`https://web.sitebehaviour.com/a/dashboard`) — Browser-Only
+SiteBehaviour has **no public API** for this workflow — never invent an API call or estimate its metrics.
+1. Open `https://web.sitebehaviour.com/a/dashboard` via the active browser session (Mode A or Mode B).
+2. If not logged in or no property exists → mark honestly as `"not connected / not logged in"` and emit concise setup instructions (install SiteBehaviour snippet + verify dashboard login alongside GA4 scroll 25/50/75/90% / share events and Clarity).
+3. If logged in → read real page-level metrics for target articles (>=30–50 live visits or >=14 days indexed): active reading time in focus, scroll-depth milestones, click/scroll heatmaps, and onward navigation.
 
 ## Path C — no access
 

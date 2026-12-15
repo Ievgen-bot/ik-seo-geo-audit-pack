@@ -1,6 +1,6 @@
 ---
 name: ik-ai-visibility-baseline
-version: 0.1.0
+version: 0.2.0
 description: "First structured measurement of how a business (or a personal brand) shows up in AI-assistant answers — the baseline every later measurement is compared with. In 3-4 short waves of 'queries out — answers back' the owner collects REAL answer texts from ChatGPT, Google AI Mode, Gemini and Perplexity; the skill digitizes each answer, runs a meta-interrogation of the assistants, and writes the baseline report: warm and cold zones, who is recommended instead, what the assistants invent, three priorities. Never simulates answers. Triggers: /ik-ai-visibility-baseline, 'AI visibility baseline', 'starting AI visibility measurement', 'does ChatGPT recommend me', 'who do AI assistants recommend instead of us'."
 ---
 
@@ -15,9 +15,9 @@ Talk to the owner in their language and without internal labels of this protocol
 - **Business profile.** Needed: who the customers are, what the business wants from AI visibility, which market(s) and languages, whether it is a personal brand, which facts are true (services, places, founding year). Look for an existing profile in the project (`ai-visibility/profile.md`). None → collect it in a short interview and save it; never invent facts, never start "roughly for now".
 - **One business = one project.** Never reuse another business's profile or measurements.
 - **Deep reasoning.** Run this protocol with deep reasoning enabled (extended thinking; in ChatGPT the High/Thinking mode). Analysis made in a fast/instant mode is invalid, not "slightly worse". If it already happened, do not restart: switch to deep mode, go over the material again, find gaps, ask follow-ups and complete it.
-- **Collection conditions.** Private/incognito browser window, not logged in to any account.
-- **Where to measure** (in this order, by real usage): **ChatGPT**, **Google AI Mode** (AI answers in Google search; the AI Mode tab or `&udm=50` on the results URL), **Gemini**, **Perplexity** (answers guests: close the login pop-up with the cross and the query goes through). Assistants that require login (at the time of writing Kimi, Grok, Claude) are either measured by the operator in their own account or marked **not measured** — a not-measured system is removed from the denominator and is never counted as "not mentioned".
-- **How answers come back.** The full answer text, preceded by one line `System — query`. Partial batches are fine. If an agent with a browser does the field work, the same conditions apply; never solve CAPTCHAs.
+- **Collection conditions.** Private/incognito browser window, not logged in to any account, **with web search / grounding toggled OFF** on every system (mode-to-mode comparison only). **Manus is strictly forbidden** for AI-visibility measurement runs.
+- **Where to measure** (in this order, exact clean modes): **ChatGPT** (Temporary Chat, web search OFF), **Google AI Mode** (guest, web search/grounding OFF, `&udm=50`), **Gemini** (guest, new chat per query, grounding OFF), **Perplexity** (anonymous, close login popup, web search OFF when toggling mode-to-mode). Assistants requiring login (e.g. Kimi, Grok, Claude) are marked **not measured** unless run by the operator in a clean account — a not-measured system is removed from the denominator and never counted as "not mentioned".
+- **How answers come back.** The full verbatim answer text, preceded by one line `System — query`. Partial batches are fine. If an agent with a browser does the field work, the exact same conditions apply; never solve CAPTCHAs; truncated or failed captures get `status != ok` and are excluded from the denominator until re-captured (never mark them as "not mentioned").
 
 ## 1. Wave 1 — the first slice
 
@@ -29,25 +29,30 @@ From the profile write **8-12 queries** a real customer would ask an AI assistan
 
 If the market has more than one language, split the queries across those languages: customers search in each, and the answers often differ.
 
-Give the queries as a numbered list ready to copy, plus two lines of instructions: open a private window; run every query in ChatGPT, Google AI Mode, Gemini and Perplexity as a guest; paste each answer back signed `System — query`.
+Give the queries as a numbered list ready to copy, plus two lines of instructions: open a private window; run every query in ChatGPT (Temporary Chat), Google AI Mode (guest), Gemini (guest, new chat per query) and Perplexity (anonymous) with web search / grounding toggled OFF; paste each answer back signed `System — query`.
 
 **Stop. Wait.** Analyse nothing until answers arrive.
 
-## 2. Digitize wave 1, then wave 2
+## 2. Digitize wave 1 & run immediate in-pass meta-interrogation (wave 2)
+
+First classify each query by **actual answer content**, not query phrasing: if answers name concrete businesses/providers → **transactional** (goes into the report and denominator); if zero businesses are named → **informational** (move to a separate blog/content table, excluded from visibility denominator and no meta-interrogation).
 
 For every pasted answer record the **answer snapshot** (six fields), separately per system so platform differences stay visible:
-1. business mentioned — yes / no;
+1. business mentioned — yes / no (if merged with another name like `"A / B"`, set `mentioned = true` and note `"entity merge — recognition defect, not a factual fabrication"`);
 2. cited with a link — yes / no;
-3. prominence — first / in a list / in passing;
-4. who was named instead;
-5. tone toward the business, if mentioned;
-6. fabrications about the business.
+3. prominence — `first` / `list` / `passing`;
+4. who was named instead (`null` if absent from text — never fill from memory);
+5. tone toward the business, if mentioned (`null` if not mentioned);
+6. fabrications / unconfirmed claims about the business (after one check, mark `"unconfirmed"` — never label `"fabrication"` definitively without the owner's confirmation; minor rounding differences like 4.8 vs 4.9 are not fabrications; name the error source only when verified, otherwise `"source not established"`).
 
 With TypeSafe available, score fields 1, 3 and 5 with `ik-typesafe` and `questions/geo-answer-scoring.json` (fill `context.business`; calibrate first); check the rest by hand.
 
-Give the owner a 2-4 line interim view: where they already appear, who dominates their queries, what was unexpected. Visible progress keeps the work alive.
+**Immediate in-pass meta-interrogation (mandatory for priority queries):** ask in the **same chat pass** right after reading the answer (not as a separate rerun):
+- If competitors were named and the business was absent → ask the same system: `"Why did you recommend exactly them?"` and `"What would have to change for you to recommend <business>?"`
+- If the business was named → record its rank and ask why it placed in that exact position.
+- Never include meta-interrogation replies in the visibility denominator.
 
-Then wave 2, built on what wave 1 showed: refined queries for promising zones **plus a meta-interrogation** — for 2-3 queries where competitors were named, the owner asks the same assistant: "Why did you recommend exactly them?" and "What would have to change for you to recommend <business>?". Same pasting format.
+Give the owner a 2-4 line interim view: where they already appear, who dominates their queries, what was unexpected. Visible progress keeps the work alive. Then run wave 2 on any remaining priority zones.
 
 **Stop. Wait.**
 
@@ -73,22 +78,22 @@ Ask the date if it cannot be determined reliably. Append (never overwrite) a blo
 | Query | System | Mentioned | How (position / context) | Cited with link | Named instead | Tone | Notes |
 |---|---|---|---|---|---|---|---|
 
-- Visibility: X mentions out of Y answers (Z%) — measured systems only
+- Visibility: X mentions out of Y answers (Z%) — measured systems only (zones reported as "X of Y"; a zone with only 1 answer is marked "insufficient data" — never draw conclusions from a single answer)
 
-### WARM ZONES        (where the business already appears)
-### COLD ZONES        (where it is absent)
+### WARM ZONES        (where the business already appears, X of Y)
+### COLD ZONES        (where it is absent, X of Y — never soften empty zones)
 ### WHO INSTEAD OF YOU (competitors per zone, with frequency)
-### FABRICATIONS      (what the assistants invented, quoted)
-### WHAT IT MEANS — three priorities
+### FABRICATIONS & UNCONFIRMED CLAIMS (quoted verbatim, owner confirmation required before marking final)
+### WHAT IT MEANS — three priorities (Phase 1: Entity · Phase 2: Breadth · Phase 3: Depth)
 ### THREE OBSERVATIONS TO DISCUSS
 ```
 
 Write the report in the owner's language (the headings above may be translated). "Notes" carries fabrications and other observations per answer.
 
-**Three priorities**, each tied to one axis of AI visibility:
-- **entity** — one unambiguous identity of the business that the assistants can recognise and trust;
-- **breadth** — independent mentions of the business on other sites;
-- **depth** — the business's own content that the assistants quote as a primary source.
+**Three priorities**, each tied to one neutral implementation phase and axis of AI visibility:
+- **Phase 1 — Entity**: one unambiguous identity of the business that assistants can recognise and trust.
+- **Phase 2 — Breadth**: independent mentions of the business on other sites.
+- **Phase 3 — Depth**: the business's own content that assistants quote as a primary source.
 
 ## Hard rules
 

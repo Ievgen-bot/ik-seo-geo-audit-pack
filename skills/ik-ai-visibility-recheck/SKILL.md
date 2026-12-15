@@ -1,6 +1,6 @@
 ---
 name: ik-ai-visibility-recheck
-version: 0.1.0
+version: 0.2.0
 description: "Every AI-visibility measurement after the baseline: re-runs the SAME queries in the same assistants under the same conditions, digitizes the real answers with the same six-field snapshot, and reports the movement against the actual previous report plus the trend across ALL earlier measurements — what appeared, strengthened, stayed, disappeared; likely causes; changes in who is recommended instead; updated priorities. Triggers: /ik-ai-visibility-recheck, 'repeat AI visibility measurement', 'remeasure AI visibility', 'monthly AI visibility check', 'did AI answers change'."
 ---
 
@@ -14,7 +14,7 @@ The result is not a new baseline but a **dynamics report**: the movement relativ
 - The measurement history in the project's `ai-visibility/measurement-log.md`: at least the latest report, ideally all of them — the reports themselves, never a retelling from memory. No history available → say so plainly and ask the owner to paste the previous report(s). Do not start comparing until the real previous report is in front of you.
 - The business profile, to see whether the business changed (new services, new markets) and whether that justifies new queries.
 - Timing: changes are checked about a month after they were published, not "the next day". Until the control measurement the honest status of a fix is "published, waiting for check".
-- Deep reasoning on; the same collection conditions as the baseline (private window, no login, the same systems; not-measured systems stay out of the denominator).
+- Deep reasoning on; the exact same collection conditions as the baseline (private window, no login, web search OFF, same 4 systems — mode-to-mode comparison only; Manus strictly forbidden; failed/truncated captures excluded from denominator).
 
 ## 1. Find the history
 
@@ -45,7 +45,7 @@ Digitize every answer with the same six-field snapshot as the baseline (mentione
 ### TREND ACROSS ALL MEASUREMENTS   the trajectory of each zone through all dates, as a compact strip
 ### LIKELY CAUSES          movement tied to actions taken since the baseline; uncertain links marked as assumptions
 ### WHO INSTEAD OF YOU — CHANGES
-### UPDATED PRIORITIES     three, each tied to an axis: entity / breadth / depth
+### UPDATED PRIORITIES     three, tied to Phase 1 (Entity) / Phase 2 (Breadth) / Phase 3 (Depth)
 ```
 
 End with the date of the next measurement.

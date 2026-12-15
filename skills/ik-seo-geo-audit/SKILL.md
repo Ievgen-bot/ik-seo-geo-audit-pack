@@ -1,7 +1,7 @@
 ---
 name: ik-seo-geo-audit
-version: 0.1.0
-description: "Master skill for a full SEO + GEO (AI-search visibility) audit of a website project — one or several domains/subdomains audited together. Stage A checks the machine: are the required skills installed and current on GitHub, are Search Console / Bing / browser / optional services reachable — and, when something is missing or outdated, gives a ready master prompt for a new chat that installs, updates or connects it. Stage B interviews the user (via grilling) about the project, access, owner decisions and audit size. Stage C outputs one big master prompt that runs the whole audit autonomously in a new chat: inventory incl. the full Search Console not-indexed list, 6-18 independent auditors, triage by a shipped methodology, and a step-by-step plan. Triggers: /ik-seo-geo-audit, 'SEO audit', 'GEO audit', 'audit my site', 'full SEO and GEO audit', 'why are my pages not indexed', 'prepare an audit prompt'."
+version: 0.2.0
+description: "Cross-platform master skill (Claude Code, Codex, Cursor, Antigravity, Manus) for a full SEO + GEO (AI-search visibility) audit of a website project — one or several domains/subdomains audited together. Stage A checks project-scoped skills (never polluting global folders), Search Console / Bing / browser / behavioral analytics readiness, and outputs a project-level setup prompt when missing. Stage B interviews the user (via grilling). Stage C outputs a harness-agnostic master prompt that runs the autonomous audit and delivers PLAN.md + report.html. Triggers: /ik-seo-geo-audit, 'SEO audit', 'GEO audit', 'audit my site', 'full SEO and GEO audit', 'why are my pages not indexed', 'prepare an audit prompt'."
 ---
 
 # `/ik-seo-geo-audit` — diagnose → interview → master prompt
@@ -12,13 +12,13 @@ Step 0: if `~/.config/ik-seo-geo-audit/local.md` exists, read it (private settin
 
 ## Stage A — diagnostics
 
-1. Run `python3 "$SK/scripts/diagnose.py" --size full` (or `--size light` if the user already said so). It checks every skill from `manifest/skills.json` (installed? where? up to date with GitHub?), the pack version, and local tools; it writes `~/.config/ik-seo-geo-audit/state/last-diagnose.json`.
+1. Run `python3 "$SK/scripts/diagnose.py" --project "$(pwd)" --size full` (or `--size light` if the user already said so). It checks project-local skills first (`.claude/skills`, `.codex/skills`, `.cursor/skills`, `.agents/skills`, `.ik-seo-geo-audit/vendor-skills`), verifies against `manifest/skills.json` blocklist, and writes `~/.config/ik-seo-geo-audit/state/last-diagnose.json`.
 2. Check in this session what a script cannot see:
-   - **Search Console / Bing**: tools whose names contain `list_sites`, `gsc_`, `bing_` (ToolSearch). If present, call the site-list tool and confirm the project's property is there.
-   - **Browser**: the built-in browser pane or Claude in Chrome tools. Open `https://search.google.com/search-console` — is the user logged in (the property list loads)? Then `https://www.bing.com/webmasters`.
-   - **Optional**: Semdash (ToolSearch `semdash`), Google Calendar connector (ToolSearch `calendar`).
-3. Show ONE table: item · state (available / missing / outdated / not logged in) · what to do.
-4. Something required is missing or outdated → run `python3 "$SK/scripts/render_setup_prompt.py"` and give its output: the operator instruction plus the master prompt that, in a NEW chat, installs the listed skills and updates the listed ones (each listed by name with the exact commands). Stop here until the user comes back.
+   - **Search Console / Bing**: tools whose names contain `list_sites`, `gsc_`, `bing_`. If present, call the site-list tool and confirm the project's property is there.
+   - **Dual-mode browser** (see `references/browser-adapter.md`): Mode A (built-in agent browser) or Mode B (user browser via extension). Check `https://search.google.com/search-console`, `https://www.bing.com/webmasters`, and `https://web.sitebehaviour.com/a/dashboard` (SiteBehaviour is browser-only; never invent an API call).
+   - **Optional**: Semdash (browser or MCP), Google Ads REST API (`~/.config/google-ads/google-ads.env`), Google Calendar connector.
+3. Show ONE table: item · state (available / missing / outdated / not logged in / blocked_vendor) · what to do.
+4. Something required is missing or outdated → run `python3 "$SK/scripts/render_setup_prompt.py" --harness <harness>` and give its output: it installs third-party skills strictly at the **project level** via `scripts/install_project.py` (never globally). Stop here until the user comes back.
 5. A service is missing → give the instruction and, where an agent can help, the master prompt from `references/services.md` (sign-up / login steps, safe key handover via the clipboard, verification). Required for the audit: a browser with GSC access is strongly recommended; without any GSC access the audit still runs but marks indexing conclusions as "not verified" — say so and let the user decide.
 6. Everything required is in place → Stage B.
 
@@ -43,8 +43,12 @@ Write `<work>/brief/questionnaire.json` and `<work>/brief/owner-decisions.md` ex
 | `scripts/diagnose.py` | installed? current on GitHub? tools? |
 | `scripts/render_setup_prompt.py` | master prompt "install X / update Y" from the diagnostics |
 | `scripts/render_prompt.py` + `templates/master-prompt.md` | the autonomous audit master prompt |
-| `templates/audit-workflow.js` | the auditors workflow used by the audit chat (Workflow tool `args`) |
+| `templates/audit-workflow.js` | optional Claude Workflow runner over the cached crawl |
+| `scripts/run_audit_plan.py` | harness-agnostic auditor prompt packet generator (`_prompts/` + `_manifest.json`) |
+| `references/browser-adapter.md` | dual-mode browser adapter (built-in browser vs user browser extension) |
+| `templates/report.html` + `references/report-spec.md` | the final plain-language report for the owner (numbers, examples, charts, priorities, regular process, optional offer block from `local.md`) |
 | `scripts/crawl_cache.py` | one sequential crawl of all hosts into a cache, with URL limit and sampling |
+| `scripts/check_pagespeed.py` | Google PageSpeed Insights v5 (Mobile + Desktop lab & CrUX field CWV) |
 | `scripts/classify_excluded.py` | live-check + classify every Search Console not-indexed URL |
 | `scripts/merge_findings.py` | all auditor tables → one CSV |
 | `scripts/make_ics.py` | recurring reminder as an `.ics` file |
@@ -55,6 +59,6 @@ Write `<work>/brief/questionnaire.json` and `<work>/brief/owner-decisions.md` ex
 
 ## Rules
 
-- Third-party skills are untrusted code: never run their install scripts; updates go through `skill-update` (security review first) or the Claude Code plugin update.
+- Third-party skills are untrusted code: install strictly at project level via `scripts/install_project.py` (pinned commits, blocklist checked); never run upstream `install.sh` or `curl | sh` scripts; updates go through `skill-update`.
 - Never ask for keys or passwords in chat; never write them into the project, the pack or a prompt.
 - Never change the user's sites, Search Console, Bing, DNS or servers from this skill.
